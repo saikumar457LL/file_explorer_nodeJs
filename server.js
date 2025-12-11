@@ -1,4 +1,4 @@
-const {browse,download} = require("./browse/browse");
+const {browse,download,copyFiles,renameFile} = require("./browse/browse");
 const path = require("path");
 const fs = require("fs");
 const express = require("express");
@@ -42,6 +42,26 @@ app.get(("/download"), (req, res) => {
     readStream.pipe(res);
 })
 
+app.post("/copyFiles", (req, res) => {
+    const { filesToCopy, destinationTo } = req.body;
+    console.log(filesToCopy);
+    console.log("==========")
+    console.log(destinationTo);
+    copyFiles(filesToCopy, destinationTo);
+    res.status(200)
+        .json({message:"Successfully copied"});
+})
+
+app.post("/rename",(req, res) => {
+    const {originalFile,rename} = req.body;
+    const status = rename(originalFile, rename);
+    if(status && status instanceof Object) {
+        res.setHeader("Content-Type", "application/json");
+        return res.status(404).json(status)
+    }
+    res.setHeader("Content-Type", "application/json");
+    res.status(200).json({message:"Successfully renamed"});
+})
 
 
 

@@ -94,6 +94,39 @@ function download(file) {
     return fs.createReadStream(file);
 }
 
+
+function copyFile(source,destination) {
+    if(isAccessible(source.absPath) && isFileOrDirectoryExists(source.absPath) && isDirectory(destination)) {
+        try {
+            fs.copyFileSync(source.absPath, path.join(destination, source.fileName));
+            console.log(`${source.absPath} copied to ${destination}`);
+        }
+        catch (error) {
+            console.log(`${source} failed to copy into ${destination}`)
+            console.log(error.message)
+        }
+    }else {
+        console.log(`${source} is not exists/accessible/file`);
+    }
+}
+
+function copyFiles(sourceFiles,destinationTo) {
+    for (let sourceFile of sourceFiles) {
+        if(sourceFile.isFile) {
+            copyFile(sourceFile,destinationTo)
+        }
+    }
+}
+
+function renameFile(sourceFile,rename) {
+    if(isAccessible(sourceFile.absPath) && isFileOrDirectoryExists(sourceFile.absPath) && isFile(sourceFile.absPath)) {
+        const renamedFullPath = path.join(sourceFile.parentDirectory,rename);
+        fs.renameSync(sourceFile.absPath, renamedFullPath);
+    } else {
+        return {message:"the file is not accessible/file/exists"}
+    }
+}
+
 module.exports = {
-    browse,download
+    browse,download,copyFiles,renameFile
 }
